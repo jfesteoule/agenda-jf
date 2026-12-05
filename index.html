@@ -474,7 +474,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;poin
     <div class="leg" id="legWeekend"><div class="legline"></div>Week-end</div>
     <div class="leg" id="legVac"><div class="legline" style="background:#ffd600;"></div><span id="legVacTxt">Vacances scolaires</span></div>
     <button id="legSync" class="leg" type="button" style="display:none;cursor:pointer;border:none;font-family:inherit;color:inherit;text-align:left;" title="Relancer la synchro Google Agenda"><i class="ti ti-refresh" style="font-size:12px;"></i><span id="legSyncTxt"></span></button>
-    <div id="appVersion" style="font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.6);text-align:right;padding-right:4px;">Version 2026-12-05 21:36 · <a href="confidentialite.html" style="color:#fff">Confidentialité</a> · <a href="conditions.html" style="color:#fff">Conditions</a></div>
+    <div id="appVersion" style="font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.6);text-align:right;padding-right:4px;">Version 2026-12-05 22:05 · <a href="confidentialite.html" style="color:#fff">Confidentialité</a> · <a href="conditions.html" style="color:#fff">Conditions</a></div>
   </div>
   <div id="zbx">
     <button class="zb" id="zi">+</button>
@@ -2385,6 +2385,60 @@ function drawHikeSign(it,alpha){
   ctx.globalAlpha=1;
   EVENT_HITBOXES.push(...hits);
 }
+// === Événement très important : panneau octogonal rouge façon STOP ===
+// Repéré par une étoile ⭐/🌟 ou un astérisque * en tête du titre dans Google Agenda.
+const STAR_RE=/^\s*(?:\*|⭐|🌟)/;
+function isStarEvent(e){ return !!(e && e.title && (STAR_RE.test(e.title) || e.title.includes('⭐') || e.title.includes('🌟'))); }
+function starTitle(e){ return String(e.title||'').replace(/⭐|🌟/g,'').replace(/^\s*\*+\s*/,'').trim() || e.title; }
+function drawStarSign(it,alpha){
+  const e=it.ev;
+  const lat=it.side*(RW+2.3);
+  const D=3.2, hBase=0.9; // diamètre de l'octogone et hauteur de son bas (m)
+  const cy=hBase+D/2;
+  const pL=proj(it.dist,lat-D/2,cy), pR=proj(it.dist,lat+D/2,cy), pC=proj(it.dist,lat,cy), pG=proj(it.dist,lat,0);
+  const r=(pR.x-pL.x)/2;
+  if(!(r>1)||pR.x<-r||pL.x>W+r) return;
+  if(pC.y+r<signClipTop()) return;
+  ctx.save(); ctx.globalAlpha=alpha;
+  // poteau
+  ctx.fillStyle=night?'#3a3934':'#8a8a84';
+  const pw=Math.max(1,r*0.11);
+  ctx.fillRect(pG.x-pw/2,pC.y,pw,pG.y-pC.y);
+  if(night) drawGlow(pC.x,pC.y,r*1.9,'255,70,60',0.22*alpha);
+  const oct=(rad)=>{ ctx.beginPath(); for(let k=0;k<8;k++){ const a=Math.PI/8+k*Math.PI/4; const x=pC.x+rad*Math.cos(a), y=pC.y+rad*Math.sin(a); k?ctx.lineTo(x,y):ctx.moveTo(x,y); } ctx.closePath(); };
+  oct(r); ctx.fillStyle=night?'#d8d4c8':'#ffffff'; ctx.fill();
+  oct(r*0.9); ctx.fillStyle=night?'#a8101f':'#d0142c'; ctx.fill();
+  oct(r*0.84); ctx.strokeStyle=night?'rgba(216,212,200,0.55)':'rgba(255,255,255,0.6)'; ctx.lineWidth=Math.max(0.5,r*0.012); ctx.stroke();
+  if(r>9){
+    const ink=night?'#ece8dc':'#ffffff';
+    ctx.fillStyle=ink; ctx.textAlign='center'; ctx.textBaseline='middle';
+    // étoile en haut
+    ctx.font='700 '+(r*0.3).toFixed(1)+'px Archivo, Arial, sans-serif';
+    ctx.fillText('★',pC.x,pC.y-r*0.56);
+    // titre en capitales, sur 3 lignes au plus, taille ajustée à la largeur
+    const words=starTitle(e).toUpperCase().split(/\s+/);
+    const maxW=r*1.42;
+    let fs=r*0.3, lines;
+    for(let tries=0;tries<6;tries++){
+      ctx.font='700 '+fs.toFixed(1)+'px Oswald, Arial Narrow, Arial, sans-serif';
+      lines=[]; let cur='';
+      words.forEach(w=>{ const t=cur?cur+' '+w:w; if(ctx.measureText(t).width>maxW && cur){ lines.push(cur); cur=w; } else cur=t; });
+      if(cur) lines.push(cur);
+      if(lines.length<=3 && lines.every(l=>ctx.measureText(l).width<=maxW)) break;
+      fs*=0.86;
+    }
+    if(lines.length>3){ lines=lines.slice(0,3); lines[2]=lines[2].replace(/.{0,2}$/,'…'); }
+    const lh=fs*1.08, top=pC.y-(lines.length-1)*lh/2+(e.time?-r*0.06:r*0.04);
+    lines.forEach((l,i)=>ctx.fillText(l,pC.x,top+i*lh,maxW));
+    if(e.time){
+      ctx.font='600 '+(r*0.2).toFixed(1)+'px Archivo, Arial, sans-serif';
+      ctx.fillText(e.time,pC.x,pC.y+r*0.6);
+    }
+    ctx.textAlign='left'; ctx.textBaseline='top';
+  }
+  ctx.restore();
+  EVENT_HITBOXES.push({ev:e,x0:pC.x-r,x1:pC.x+r,y0:pC.y-r,y1:pC.y+r});
+}
 function drawEventSign(it,alpha){
   if(signStyle==='rando') return drawHikeSign(it,alpha);
   const evs=it.evs;
@@ -2716,10 +2770,13 @@ function drawRouteObjects(){
     if(isFirst) items.push({kind:'borne',dist,day:rk});
     if(isFirst && dist>24) items.push({kind:'gantry',dist,day:rk});
     const dayEvents=visibleEventsOn(rk);
-    const evs=[];
+    const evs=[], stars=[];
     dayEvents.forEach(e=>{
       const key=e.side+String.fromCharCode(1)+e.day+String.fromCharCode(1)+e.title;
-      if(!AUTO_EXCLUDE.has(key)) evs.push(e);
+      if(AUTO_EXCLUDE.has(key)) return;
+      // Événement très important (⭐ ou * en tête du titre) : panneau STOP à part.
+      // Un séjour de plusieurs jours garde son tracé habituel.
+      (isStarEvent(e) && !e.day2 ? stars : evs).push(e);
     });
     // Un seul panneau par côté (agenda principal à droite, agenda partagé à
     // gauche) regroupant les événements du jour, au plus 4 ; au-delà, une
@@ -2734,6 +2791,12 @@ function drawRouteObjects(){
       if(!sideEvs.length) return;
       const MAX=4;
       items.push({kind:'sign',dist:dist+SP*0.5,evs:sideEvs.slice(0,MAX),side,more:Math.max(0,sideEvs.length-MAX)});
+    });
+    // Panneaux STOP des événements très importants : en début de journée, bien
+    // avant le panneau du jour, près de la chaussée pour rester visibles sur téléphone.
+    stars.forEach((e,i)=>{
+      const side=(e.side==='right'?1:-1)*(pastMode?-1:1);
+      items.push({kind:'star',dist:dist+SP*(0.1-0.08*i),ev:e,side});
     });
     // Repère jour/date à gauche, pour chaque jour, planté au milieu du jour
     // (comme les panneaux d'événement) et non sur le joint entre deux jours.
@@ -2754,13 +2817,14 @@ function drawRouteObjects(){
     // Bornes : gardées jusqu'à sortir de l'écran (elles disparaissaient à 12 m,
     // juste quand la voiture, dessinée 9 m devant la caméra, arrivait à leur
     // hauteur) ; en vue 30°/45° on voit même derrière la caméra.
-    const nearCut=(it.kind==='sign'||it.kind==='task')?5:(it.kind==='gantry'?12:(tilt>0.01?-30:2.5));
+    const nearCut=(it.kind==='sign'||it.kind==='task'||it.kind==='star')?5:(it.kind==='gantry'?12:(tilt>0.01?-30:2.5));
     if(it.dist<nearCut) return;
     const alpha=Math.min(1,Math.max(0,(R-it.dist)/40))*Math.min(1,Math.max(0,(it.dist-nearCut)/3));
     if(it.kind==='borne'){ drawBorne(it,alpha); return; }
     if(it.kind==='gantry'){ drawGantry(it,alpha); return; }
     if(it.kind==='daypost'){ drawDayPost(it,alpha); return; }
     if(it.kind==='task'){ drawTaskSign(it,alpha); return; }
+    if(it.kind==='star'){ drawStarSign(it,alpha); return; }
     drawEventSign(it,alpha);
   });
 }
@@ -5409,6 +5473,7 @@ function demoEvents(){
   L(4,'Cinéma 🎬','20:30');
   R(5,'Anniversaire de Léa 🎂','19:30',null,{ location:'Chez Léa', photos:[P('anniversaire')] });
   L(5,'Anniversaire de Léa 🎂','19:30',null,{ photos:[P('anniversaire')] });
+  R(6,'⭐ Mariage de Julie et Thomas 💍','15:00',null,{ location:'Mairie de Meylan' });
   R(7,'Rendez-vous banque','11:00','11:45');
   L(7,'Yoga','09:00','10:00');
   R(8,'Vélo avec Marc 🚲','09:00','12:00');

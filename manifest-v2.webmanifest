@@ -1,0 +1,30 @@
+{
+  "id": "./",
+  "name": "Route du temps",
+  "short_name": "Route du temps",
+  "description": "Votre Google Agenda sous la forme d'une route : vos rendez-vous, tâches, photos et souvenirs deviennent des panneaux le long du chemin.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#14531f",
+  "theme_color": "#c1502f",
+  "lang": "fr",
+  "dir": "ltr",
+  "categories": ["productivity", "lifestyle", "utilities"],
+  "prefer_related_applications": false,
+  "icons": [
+    { "src": "logo/logo-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "logo/logo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "logo/logo-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "logo/logo-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "screenshots/phone-jour.jpg", "sizes": "1080x1920", "type": "image/jpeg", "form_factor": "narrow", "label": "Vos rendez-vous en panneaux le long de la route" },
+    { "src": "screenshots/phone-nuit.jpg", "sizes": "1080x1920", "type": "image/jpeg", "form_factor": "narrow", "label": "De nuit, phares allumés" },
+    { "src": "screenshots/phone-souvenir.jpg", "sizes": "1080x1920", "type": "image/jpeg", "form_factor": "narrow", "label": "Retour dans le passé : l'agenda souvenir" },
+    { "src": "screenshots/tablet-jour.jpg", "sizes": "1920x1200", "type": "image/jpeg", "form_factor": "wide", "label": "La route du temps sur tablette" },
+    { "src": "screenshots/tablet-souvenir.jpg", "sizes": "1920x1200", "type": "image/jpeg", "form_factor": "wide", "label": "Agenda souvenir sur tablette" }
+  ]
+}

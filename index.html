@@ -15,7 +15,7 @@
 <link rel="icon" type="image/svg+xml" href="logo/logo.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="logo/logo-32.png">
 <link rel="apple-touch-icon" href="logo/logo-192.png">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest-v2.webmanifest">
 <meta name="theme-color" content="#c1502f">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -474,7 +474,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;poin
     <div class="leg" id="legWeekend"><div class="legline"></div>Week-end</div>
     <div class="leg" id="legVac"><div class="legline" style="background:#ffd600;"></div><span id="legVacTxt">Vacances scolaires</span></div>
     <button id="legSync" class="leg" type="button" style="display:none;cursor:pointer;border:none;font-family:inherit;color:inherit;text-align:left;" title="Relancer la synchro Google Agenda"><i class="ti ti-refresh" style="font-size:12px;"></i><span id="legSyncTxt"></span></button>
-    <div id="appVersion" style="font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.6);text-align:right;padding-right:4px;">Version 2026-11-08 17:46 · <a href="confidentialite.html" style="color:#fff">Confidentialité</a> · <a href="conditions.html" style="color:#fff">Conditions</a></div>
+    <div id="appVersion" style="font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.6);text-align:right;padding-right:4px;">Version 2026-12-05 21:36 · <a href="confidentialite.html" style="color:#fff">Confidentialité</a> · <a href="conditions.html" style="color:#fff">Conditions</a></div>
   </div>
   <div id="zbx">
     <button class="zb" id="zi">+</button>
@@ -5470,7 +5470,7 @@ document.getElementById('demoConnect').addEventListener('click', ()=>{
 // « Donner mon avis » : e-mail pré-rempli vers l'adresse de contact de l'appli
 // (celle affichée par Google sur l'écran de connexion), avec la version et
 // le type d'appareil pour aider à comprendre un éventuel problème.
-const FEEDBACK_EMAIL='jf.esteoule@gmail.com';
+const FEEDBACK_EMAIL='routedutemps.app@gmail.com';
 document.getElementById('menu-feedback').addEventListener('click', e=>{
   e.preventDefault(); menuPanel.classList.remove('open');
   const ver=(document.getElementById('appVersion')||{}).textContent||'';

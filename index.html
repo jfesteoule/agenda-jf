@@ -474,7 +474,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;poin
     <div class="leg" id="legWeekend"><div class="legline"></div>Week-end</div>
     <div class="leg" id="legVac"><div class="legline" style="background:#ffd600;"></div><span id="legVacTxt">Vacances scolaires</span></div>
     <button id="legSync" class="leg" type="button" style="display:none;cursor:pointer;border:none;font-family:inherit;color:inherit;text-align:left;" title="Relancer la synchro Google Agenda"><i class="ti ti-refresh" style="font-size:12px;"></i><span id="legSyncTxt"></span></button>
-    <div id="appVersion" style="font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.6);text-align:right;padding-right:4px;">Version 2026-12-05 22:05 · <a href="confidentialite.html" style="color:#fff">Confidentialité</a> · <a href="conditions.html" style="color:#fff">Conditions</a></div>
+    <div id="appVersion" style="font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.6);text-align:right;padding-right:4px;">Version 2026-12-05 22:31 · <a href="confidentialite.html" style="color:#fff">Confidentialité</a> · <a href="conditions.html" style="color:#fff">Conditions</a></div>
   </div>
   <div id="zbx">
     <button class="zb" id="zi">+</button>
@@ -2392,7 +2392,7 @@ function isStarEvent(e){ return !!(e && e.title && (STAR_RE.test(e.title) || e.t
 function starTitle(e){ return String(e.title||'').replace(/⭐|🌟/g,'').replace(/^\s*[!*]+\s*/,'').trim() || e.title; }
 function drawStarSign(it,alpha){
   const e=it.ev;
-  const lat=it.side*(RW+2.3);
+  const lat=it.side*(RW+6.7);
   const D=3.2, hBase=0.9; // diamètre de l'octogone et hauteur de son bas (m)
   const cy=hBase+D/2;
   const pL=proj(it.dist,lat-D/2,cy), pR=proj(it.dist,lat+D/2,cy), pC=proj(it.dist,lat,cy), pG=proj(it.dist,lat,0);
@@ -2792,11 +2792,11 @@ function drawRouteObjects(){
       const MAX=4;
       items.push({kind:'sign',dist:dist+SP*0.5,evs:sideEvs.slice(0,MAX),side,more:Math.max(0,sideEvs.length-MAX)});
     });
-    // Panneaux STOP des événements très importants : en début de journée, bien
-    // avant le panneau du jour, près de la chaussée pour rester visibles sur téléphone.
+    // Panneaux STOP des événements très importants : à la hauteur du panneau du
+    // jour mais plus à l'extérieur, à côté de lui, pour ne cacher aucun autre panneau.
     stars.forEach((e,i)=>{
       const side=(e.side==='right'?1:-1)*(pastMode?-1:1);
-      items.push({kind:'star',dist:dist+SP*(0.1-0.08*i),ev:e,side});
+      items.push({kind:'star',dist:dist+SP*(0.48+0.2*i),ev:e,side});
     });
     // Repère jour/date à gauche, pour chaque jour, planté au milieu du jour
     // (comme les panneaux d'événement) et non sur le joint entre deux jours.

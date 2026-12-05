@@ -474,7 +474,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;poin
     <div class="leg" id="legWeekend"><div class="legline"></div>Week-end</div>
     <div class="leg" id="legVac"><div class="legline" style="background:#ffd600;"></div><span id="legVacTxt">Vacances scolaires</span></div>
     <button id="legSync" class="leg" type="button" style="display:none;cursor:pointer;border:none;font-family:inherit;color:inherit;text-align:left;" title="Relancer la synchro Google Agenda"><i class="ti ti-refresh" style="font-size:12px;"></i><span id="legSyncTxt"></span></button>
-    <div id="appVersion" style="font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.6);text-align:right;padding-right:4px;">Version 2026-12-05 22:31 · <a href="confidentialite.html" style="color:#fff">Confidentialité</a> · <a href="conditions.html" style="color:#fff">Conditions</a></div>
+    <div id="appVersion" style="font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.6);text-align:right;padding-right:4px;">Version 2026-12-05 22:34 · <a href="confidentialite.html" style="color:#fff">Confidentialité</a> · <a href="conditions.html" style="color:#fff">Conditions</a></div>
   </div>
   <div id="zbx">
     <button class="zb" id="zi">+</button>
@@ -2393,17 +2393,29 @@ function starTitle(e){ return String(e.title||'').replace(/⭐|🌟/g,'').replac
 function drawStarSign(it,alpha){
   const e=it.ev;
   const lat=it.side*(RW+6.7);
-  const D=3.2, hBase=0.9; // diamètre de l'octogone et hauteur de son bas (m)
+  const D=3.2, hBase=2.4; // diamètre de l'octogone et hauteur de son bas (m)
   const cy=hBase+D/2;
   const pL=proj(it.dist,lat-D/2,cy), pR=proj(it.dist,lat+D/2,cy), pC=proj(it.dist,lat,cy), pG=proj(it.dist,lat,0);
   const r=(pR.x-pL.x)/2;
   if(!(r>1)||pR.x<-r||pL.x>W+r) return;
   if(pC.y+r<signClipTop()) return;
   ctx.save(); ctx.globalAlpha=alpha;
-  // poteau
-  ctx.fillStyle=night?'#3a3934':'#8a8a84';
-  const pw=Math.max(1,r*0.11);
-  ctx.fillRect(pG.x-pw/2,pC.y,pw,pG.y-pC.y);
+  // poteau métallique épais, avec reflet, bandes réfléchissantes et socle
+  const pw=Math.max(1.5,r*0.2), ph=pG.y-pC.y;
+  ctx.fillStyle=night?'#56554e':'#5c5d58';
+  ctx.fillRect(pG.x-pw/2,pC.y,pw,ph);
+  ctx.fillStyle=night?'rgba(220,218,210,0.25)':'rgba(255,255,255,0.35)';
+  ctx.fillRect(pG.x-pw/2+pw*0.18,pC.y,pw*0.22,ph);
+  ctx.fillStyle=night?'rgba(0,0,0,0.35)':'rgba(0,0,0,0.25)';
+  ctx.fillRect(pG.x+pw/2-pw*0.22,pC.y,pw*0.22,ph);
+  if(r>6){
+    [[0.30,'#d0142c'],[0.42,'#ffffff'],[0.54,'#d0142c']].forEach(([f,c])=>{
+      ctx.fillStyle=night?(c==='#ffffff'?'#d8d4c8':'#a8101f'):c;
+      ctx.fillRect(pG.x-pw/2,pG.y-ph*f,pw,ph*0.1);
+    });
+  }
+  ctx.fillStyle=night?'#4a4943':'#9a978d';
+  ctx.fillRect(pG.x-pw*1.1,pG.y-pw*0.45,pw*2.2,pw*0.45);
   if(night) drawGlow(pC.x,pC.y,r*1.9,'255,70,60',0.22*alpha);
   const oct=(rad)=>{ ctx.beginPath(); for(let k=0;k<8;k++){ const a=Math.PI/8+k*Math.PI/4; const x=pC.x+rad*Math.cos(a), y=pC.y+rad*Math.sin(a); k?ctx.lineTo(x,y):ctx.moveTo(x,y); } ctx.closePath(); };
   oct(r); ctx.fillStyle=night?'#d8d4c8':'#ffffff'; ctx.fill();

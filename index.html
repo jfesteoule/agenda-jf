@@ -2386,10 +2386,10 @@ function drawHikeSign(it,alpha){
   EVENT_HITBOXES.push(...hits);
 }
 // === Événement très important : panneau octogonal rouge façon STOP ===
-// Repéré par une étoile ⭐/🌟 ou un astérisque * en tête du titre dans Google Agenda.
-const STAR_RE=/^\s*(?:\*|⭐|🌟)/;
+// Repéré par un point d'exclamation ! (ou * ⭐ 🌟) en tête du titre dans Google Agenda.
+const STAR_RE=/^\s*(?:!|\*|⭐|🌟)/;
 function isStarEvent(e){ return !!(e && e.title && (STAR_RE.test(e.title) || e.title.includes('⭐') || e.title.includes('🌟'))); }
-function starTitle(e){ return String(e.title||'').replace(/⭐|🌟/g,'').replace(/^\s*\*+\s*/,'').trim() || e.title; }
+function starTitle(e){ return String(e.title||'').replace(/⭐|🌟/g,'').replace(/^\s*[!*]+\s*/,'').trim() || e.title; }
 function drawStarSign(it,alpha){
   const e=it.ev;
   const lat=it.side*(RW+2.3);
@@ -2774,7 +2774,7 @@ function drawRouteObjects(){
     dayEvents.forEach(e=>{
       const key=e.side+String.fromCharCode(1)+e.day+String.fromCharCode(1)+e.title;
       if(AUTO_EXCLUDE.has(key)) return;
-      // Événement très important (⭐ ou * en tête du titre) : panneau STOP à part.
+      // Événement très important (! * ou ⭐ en tête du titre) : panneau STOP à part.
       // Un séjour de plusieurs jours garde son tracé habituel.
       (isStarEvent(e) && !e.day2 ? stars : evs).push(e);
     });
@@ -5473,7 +5473,7 @@ function demoEvents(){
   L(4,'Cinéma 🎬','20:30');
   R(5,'Anniversaire de Léa 🎂','19:30',null,{ location:'Chez Léa', photos:[P('anniversaire')] });
   L(5,'Anniversaire de Léa 🎂','19:30',null,{ photos:[P('anniversaire')] });
-  R(6,'⭐ Mariage de Julie et Thomas 💍','15:00',null,{ location:'Mairie de Meylan' });
+  R(6,'! Mariage de Julie et Thomas 💍','15:00',null,{ location:'Mairie de Meylan' });
   R(7,'Rendez-vous banque','11:00','11:45');
   L(7,'Yoga','09:00','10:00');
   R(8,'Vélo avec Marc 🚲','09:00','12:00');

@@ -474,7 +474,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;poin
     <div class="leg" id="legWeekend"><div class="legline"></div>Week-end</div>
     <div class="leg" id="legVac"><div class="legline" style="background:#ffd600;"></div><span id="legVacTxt">Vacances scolaires</span></div>
     <button id="legSync" class="leg" type="button" style="display:none;cursor:pointer;border:none;font-family:inherit;color:inherit;text-align:left;" title="Relancer la synchro Google Agenda"><i class="ti ti-refresh" style="font-size:12px;"></i><span id="legSyncTxt"></span></button>
-    <div id="appVersion" style="font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.6);text-align:right;padding-right:4px;">Version 2026-12-05 22:39 · <a href="confidentialite.html" style="color:#fff">Confidentialité</a> · <a href="conditions.html" style="color:#fff">Conditions</a></div>
+    <div id="appVersion" style="font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.6);text-align:right;padding-right:4px;">Version 2026-12-06 08:24 · <a href="confidentialite.html" style="color:#fff">Confidentialité</a> · <a href="conditions.html" style="color:#fff">Conditions</a></div>
   </div>
   <div id="zbx">
     <button class="zb" id="zi">+</button>
@@ -2400,6 +2400,24 @@ function drawStarSign(it,alpha){
   if(!(r>1)||pR.x<-r||pL.x>W+r) return;
   if(pC.y+r<signClipTop()) return;
   ctx.save(); ctx.globalAlpha=alpha;
+  // Chemin d'accès depuis la chaussée jusqu'au panneau STOP : il prolonge la
+  // bretelle du panneau du jour (dessinée par-dessus, juste après) ou en tient
+  // lieu quand le jour n'a pas d'autre panneau de ce côté.
+  {
+    const sgn=it.side;
+    const latIn=sgn*(RW-0.05), latOut=sgn*(Math.abs(lat)+0.6);
+    const halfIn=SP*0.16, halfOut=SP*0.055;
+    const a=proj(it.dist-halfIn,latIn,0), b=proj(it.dist+halfIn,latIn,0);
+    const c=proj(it.dist+halfOut,latOut,0), d=proj(it.dist-halfOut,latOut,0);
+    if(isFinite(a.y)&&isFinite(c.y)){
+      ctx.fillStyle=night?'#26282c':'#54554f';
+      ctx.beginPath(); ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.lineTo(d.x,d.y); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle=night?'rgba(216,212,198,0.5)':'rgba(236,234,223,0.7)';
+      ctx.lineWidth=Math.max(1,0.1*a.s);
+      ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(d.x,d.y);ctx.stroke();
+    }
+  }
   // poteau métallique épais, avec reflet, bandes réfléchissantes et socle
   const pw=Math.max(1.5,r*0.2), ph=pG.y-pC.y;
   ctx.fillStyle=night?'#56554e':'#5c5d58';
@@ -2442,10 +2460,10 @@ function drawStarSign(it,alpha){
     if(lines.length>3){ lines=lines.slice(0,3); lines[2]=lines[2].replace(/.{0,2}$/,'…'); }
     const lh=fs*1.08, top=pC.y-(lines.length-1)*lh/2-r*0.04;
     lines.forEach((l,i)=>ctx.fillText(l,pC.x,top+i*lh,maxW));
-    // Date (et heure) en petit, en bas de l'octogone : « 12 déc. · 20:30 ».
-    const dStr=new Date(MONTH_ORIGIN_MS+e.day*86400000).toLocaleDateString('fr-FR',{day:'numeric',month:'short',timeZone:'UTC'});
-    ctx.font='600 '+(r*0.17).toFixed(1)+'px Archivo, Arial, sans-serif';
-    ctx.fillText(dStr+(e.time?' · '+e.time:''),pC.x,pC.y+r*0.55,r*1.05);
+    if(e.time){
+      ctx.font='600 '+(r*0.2).toFixed(1)+'px Archivo, Arial, sans-serif';
+      ctx.fillText(e.time,pC.x,pC.y+r*0.58,r*1.05);
+    }
     ctx.textAlign='left'; ctx.textBaseline='top';
   }
   ctx.restore();
@@ -2808,7 +2826,7 @@ function drawRouteObjects(){
     // jour mais plus à l'extérieur, à côté de lui, pour ne cacher aucun autre panneau.
     stars.forEach((e,i)=>{
       const side=(e.side==='right'?1:-1)*(pastMode?-1:1);
-      items.push({kind:'star',dist:dist+SP*(0.48+0.2*i),ev:e,side});
+      items.push({kind:'star',dist:dist+SP*(0.52+0.2*i),ev:e,side});
     });
     // Repère jour/date à gauche, pour chaque jour, planté au milieu du jour
     // (comme les panneaux d'événement) et non sur le joint entre deux jours.

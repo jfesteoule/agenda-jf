@@ -474,7 +474,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;poin
     <div class="leg" id="legWeekend"><div class="legline"></div>Week-end</div>
     <div class="leg" id="legVac"><div class="legline" style="background:#ffd600;"></div><span id="legVacTxt">Vacances scolaires</span></div>
     <button id="legSync" class="leg" type="button" style="display:none;cursor:pointer;border:none;font-family:inherit;color:inherit;text-align:left;" title="Relancer la synchro Google Agenda"><i class="ti ti-refresh" style="font-size:12px;"></i><span id="legSyncTxt"></span></button>
-    <div id="appVersion" style="font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.6);text-align:right;padding-right:4px;">Version 2026-12-06 09:08 · <a href="confidentialite.html" style="color:#fff">Confidentialité</a> · <a href="conditions.html" style="color:#fff">Conditions</a></div>
+    <div id="appVersion" style="font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.6);text-align:right;padding-right:4px;">Version 2026-12-06 20:59 · <a href="confidentialite.html" style="color:#fff">Confidentialité</a> · <a href="conditions.html" style="color:#fff">Conditions</a></div>
   </div>
   <div id="zbx">
     <button class="zb" id="zi">+</button>
@@ -2393,7 +2393,9 @@ function starTitle(e){ return String(e.title||'').replace(/⭐|🌟/g,'').replac
 function drawStarSign(it,alpha){
   const e=it.ev;
   const lat=it.side*(RW+6.7);
-  const D=1.7, hBase=1.3; // diamètre de l'octogone et hauteur de son bas (m)
+  // Photo ou vidéo jointe : petit panonceau sous l'octogone, panneau monté plus haut.
+  const ph=resolveSignPhoto(e);
+  const D=1.7, hBase=ph.img?2.5:1.3; // diamètre de l'octogone et hauteur de son bas (m)
   const cy=hBase+D/2;
   const pL=proj(it.dist,lat-D/2,cy), pR=proj(it.dist,lat+D/2,cy), pC=proj(it.dist,lat,cy), pG=proj(it.dist,lat,0);
   const r=(pR.x-pL.x)/2;
@@ -2419,17 +2421,17 @@ function drawStarSign(it,alpha){
     }
   }
   // poteau métallique épais, avec reflet, bandes réfléchissantes et socle
-  const pw=Math.max(1.5,r*0.2), ph=pG.y-pC.y;
+  const pw=Math.max(1.5,r*0.2), poleH=pG.y-pC.y;
   ctx.fillStyle=night?'#56554e':'#5c5d58';
-  ctx.fillRect(pG.x-pw/2,pC.y,pw,ph);
+  ctx.fillRect(pG.x-pw/2,pC.y,pw,poleH);
   ctx.fillStyle=night?'rgba(220,218,210,0.25)':'rgba(255,255,255,0.35)';
-  ctx.fillRect(pG.x-pw/2+pw*0.18,pC.y,pw*0.22,ph);
+  ctx.fillRect(pG.x-pw/2+pw*0.18,pC.y,pw*0.22,poleH);
   ctx.fillStyle=night?'rgba(0,0,0,0.35)':'rgba(0,0,0,0.25)';
-  ctx.fillRect(pG.x+pw/2-pw*0.22,pC.y,pw*0.22,ph);
+  ctx.fillRect(pG.x+pw/2-pw*0.22,pC.y,pw*0.22,poleH);
   if(r>6){
     [[0.30,'#d0142c'],[0.42,'#ffffff'],[0.54,'#d0142c']].forEach(([f,c])=>{
       ctx.fillStyle=night?(c==='#ffffff'?'#d8d4c8':'#a8101f'):c;
-      ctx.fillRect(pG.x-pw/2,pG.y-ph*f,pw,ph*0.1);
+      ctx.fillRect(pG.x-pw/2,pG.y-poleH*f,pw,poleH*0.1);
     });
   }
   ctx.fillStyle=night?'#4a4943':'#9a978d';
@@ -2465,6 +2467,22 @@ function drawStarSign(it,alpha){
       ctx.fillText(e.time,pC.x,pC.y+r*0.58,r*1.05);
     }
     ctx.textAlign='left'; ctx.textBaseline='top';
+  }
+  // Panonceau photo/vidéo sous l'octogone (cliquable comme sur les autres panneaux).
+  if(ph.img && r>6){
+    const sz=r*1.25, bw=Math.max(1,sz*0.06);
+    const x=pC.x-sz/2, y=pC.y+r*1.08;
+    ctx.fillStyle=night?'#d8d4c8':'#ffffff';
+    ctx.fillRect(x-bw,y-bw,sz+2*bw,sz+2*bw);
+    ctx.save(); if(night) ctx.filter='brightness(0.75)';
+    ctx.drawImage(ph.img,x,y,sz,sz); ctx.restore();
+    if(ph.isVideo){
+      const cx2=x+sz/2, cy2=y+sz/2, rr=sz*0.2;
+      ctx.fillStyle='rgba(0,0,0,0.5)'; ctx.beginPath(); ctx.arc(cx2,cy2,rr,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='#fff'; ctx.beginPath();
+      ctx.moveTo(cx2-rr*0.42,cy2-rr*0.55); ctx.lineTo(cx2-rr*0.42,cy2+rr*0.55); ctx.lineTo(cx2+rr*0.6,cy2); ctx.closePath(); ctx.fill();
+    }
+    EVENT_PHOTO_HITS.push({x,y,w:sz,h:sz,img:ph.img,legende:ph.legende,loaded:true,urls:ph.urls,urlIdx:ph.idx});
   }
   ctx.restore();
   EVENT_HITBOXES.push({ev:e,x0:pC.x-r,x1:pC.x+r,y0:pC.y-r,y1:pC.y+r});
@@ -5503,7 +5521,7 @@ function demoEvents(){
   L(4,'Cinéma 🎬','20:30');
   R(5,'Anniversaire de Léa 🎂','19:30',null,{ location:'Chez Léa', photos:[P('anniversaire')] });
   L(5,'Anniversaire de Léa 🎂','19:30',null,{ photos:[P('anniversaire')] });
-  R(6,'! Mariage de Julie et Thomas 💍','15:00',null,{ location:'Mairie de Meylan' });
+  R(6,'! Mariage de Julie et Thomas 💍','15:00',null,{ location:'Mairie de Meylan', photos:[V('la-baule-video','la-baule')] });
   R(7,'Rendez-vous banque','11:00','11:45');
   L(7,'Yoga','09:00','10:00');
   R(8,'Vélo avec Marc 🚲','09:00','12:00');

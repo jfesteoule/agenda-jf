@@ -1,1 +1,8 @@
-[]
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "fr.routedutemps.app",
+        "sha256_cert_fingerprints": ["18:46:97:D9:AF:E3:45:08:17:8C:6E:E4:5C:51:3B:C6:B1:E1:3C:C2:E8:09:BB:32:53:65:7E:BE:9B:39:00:28"]
+      }
+    }]

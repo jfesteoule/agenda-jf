@@ -87,6 +87,15 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;poin
 #demoBadge.show{display:flex;}
 #pastBadge{display:none;position:absolute;left:50%;transform:translateX(-50%);top:122px;z-index:800;align-items:center;gap:8px;padding:6px 8px 6px 14px;border-radius:20px;background:rgba(43,36,28,0.92);box-shadow:0 2px 8px rgba(0,0,0,0.25);font-family:'Archivo',Arial,sans-serif;font-size:12px;color:#fff;white-space:nowrap;}
 #pastBadge.show{display:flex;}
+#iosInstall{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:1500;width:min(340px,calc(100vw - 32px));box-sizing:border-box;padding:14px 16px 12px;border-radius:16px;background:rgba(255,255,255,0.97);box-shadow:0 4px 18px rgba(0,0,0,0.3);font-family:'Archivo',Arial,sans-serif;font-size:14px;line-height:1.45;color:#2b241c;}
+#iosInstall.show{display:block;}
+#iosInstall b{color:#c1502f;}
+#iosInstall ol{margin:8px 0 10px;padding-left:20px;}
+#iosInstall .ios-ico{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:1.5px solid #2b8cff;border-radius:5px;color:#2b8cff;font-size:14px;vertical-align:-5px;}
+#iosInstall .ios-row{display:flex;justify-content:flex-end;gap:8px;}
+#iosInstall button{border:none;border-radius:14px;font:600 13px 'Archivo',Arial,sans-serif;padding:7px 12px;cursor:pointer;}
+#iosInstallOk{background:#c1502f;color:#fff;}
+#iosInstallNever{background:none;color:#7a6f63;}
 #demoBadge.show ~ #pastBadge{top:166px;}
 #pastBadge button{border:none;border-radius:14px;background:#c1502f;color:#fff;font:600 12px 'Archivo',Arial,sans-serif;padding:6px 10px;cursor:pointer;}
 #demoBadge button{border:none;border-radius:14px;background:#c1502f;color:#fff;font:600 12px 'Archivo',Arial,sans-serif;padding:6px 10px;cursor:pointer;}
@@ -262,6 +271,15 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;poin
     <p class="wc-note">Gratuit. L'application fonctionne dans votre navigateur : vos données Google ne sont envoyées nulle part ailleurs que chez Google.<br><a href="confidentialite.html" style="color:#6b6157;">Règles de confidentialité</a> · <a href="conditions.html" style="color:#6b6157;">Conditions d'utilisation</a></p>
   </div>
   <div id="demoBadge"><span>Démo · agenda fictif</span><button id="demoConnect" type="button">Mon agenda</button></div>
+  <div id="iosInstall" role="dialog" aria-label="Installer sur iPhone">
+    <div><b>Installez Route du temps sur votre iPhone</b></div>
+    <ol>
+      <li>Touchez <span class="ios-ico"><i class="ti ti-upload"></i></span> <b>Partager</b> (en bas dans Safari)</li>
+      <li>Choisissez <b>« Sur l'écran d'accueil »</b></li>
+      <li>Touchez <b>Ajouter</b></li>
+    </ol>
+    <div class="ios-row"><button id="iosInstallNever" type="button">Ne plus afficher</button><button id="iosInstallOk" type="button">Compris</button></div>
+  </div>
   <div id="pastBadge"><span id="pastBadgeTxt">⏪ Retour dans le passé</span><button id="pastExit" type="button">Revenir au présent</button></div>
   <div id="hud">
     <button id="mbtn"><i class="ti ti-menu-2" style="font-size:18px"></i></button>
@@ -474,7 +492,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;poin
     <div class="leg" id="legWeekend"><div class="legline"></div>Week-end</div>
     <div class="leg" id="legVac"><div class="legline" style="background:#ffd600;"></div><span id="legVacTxt">Vacances scolaires</span></div>
     <button id="legSync" class="leg" type="button" style="display:none;cursor:pointer;border:none;font-family:inherit;color:inherit;text-align:left;" title="Relancer la synchro Google Agenda"><i class="ti ti-refresh" style="font-size:12px;"></i><span id="legSyncTxt"></span></button>
-    <div id="appVersion" style="font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.6);text-align:right;padding-right:4px;">Version 2026-12-17 21:53 · <a href="confidentialite.html" style="color:#fff">Confidentialité</a> · <a href="conditions.html" style="color:#fff">Conditions</a></div>
+    <div id="appVersion" style="font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.6);text-align:right;padding-right:4px;">Version 2026-12-17 21:56 · <a href="confidentialite.html" style="color:#fff">Confidentialité</a> · <a href="conditions.html" style="color:#fff">Conditions</a></div>
   </div>
   <div id="zbx">
     <button class="zb" id="zi">+</button>
@@ -3500,6 +3518,28 @@ document.getElementById('menu-install').addEventListener('click',async()=>{
   installPrompt=null; document.getElementById('menu-install').style.display='none';
 });
 window.addEventListener('appinstalled',()=>{ document.getElementById('menu-install').style.display='none'; });
+// iPhone / iPad : pas de bouton d'installation automatique (Apple ne le permet pas).
+// On montre comment ajouter l'appli à l'écran d'accueil, une fois, puis depuis le menu.
+(function(){
+  const ua=navigator.userAgent||'';
+  const isIOS=/iPad|iPhone|iPod/.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  const standalone=navigator.standalone===true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  if(!isIOS || standalone) return;
+  const KEY='iosInstallHint_v1';
+  const box=document.getElementById('iosInstall');
+  const item=document.getElementById('menu-install');
+  const show=()=>box.classList.add('show');
+  const hide=()=>box.classList.remove('show');
+  item.style.display='';
+  item.addEventListener('click',show);
+  document.getElementById('iosInstallOk').addEventListener('click',()=>{ hide(); try{ sessionStorage.setItem(KEY,'1'); }catch(e){} });
+  document.getElementById('iosInstallNever').addEventListener('click',()=>{ hide(); try{ localStorage.setItem(KEY,'1'); }catch(e){} });
+  let seen=false;
+  try{ seen=!!localStorage.getItem(KEY) || !!sessionStorage.getItem(KEY); }catch(e){}
+  // On attend que la carte d'accueil soit fermée pour ne pas la recouvrir.
+  const tryShow=()=>{ const w=document.getElementById('welcomeCard'); if(w && !w.hidden) setTimeout(tryShow,3000); else show(); };
+  if(!seen) setTimeout(tryShow,6000);
+})();
 
 // ===== Musique : lecteur YouTube (playlist YouTube ou YouTube Music) =====
 // Pas d'accès direct au compte YouTube Music (aucune API publique) : on lit la

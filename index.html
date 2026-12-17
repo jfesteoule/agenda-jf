@@ -474,7 +474,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;poin
     <div class="leg" id="legWeekend"><div class="legline"></div>Week-end</div>
     <div class="leg" id="legVac"><div class="legline" style="background:#ffd600;"></div><span id="legVacTxt">Vacances scolaires</span></div>
     <button id="legSync" class="leg" type="button" style="display:none;cursor:pointer;border:none;font-family:inherit;color:inherit;text-align:left;" title="Relancer la synchro Google Agenda"><i class="ti ti-refresh" style="font-size:12px;"></i><span id="legSyncTxt"></span></button>
-    <div id="appVersion" style="font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.6);text-align:right;padding-right:4px;">Version 2026-12-06 20:59 · <a href="confidentialite.html" style="color:#fff">Confidentialité</a> · <a href="conditions.html" style="color:#fff">Conditions</a></div>
+    <div id="appVersion" style="font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.6);text-align:right;padding-right:4px;">Version 2026-12-17 21:53 · <a href="confidentialite.html" style="color:#fff">Confidentialité</a> · <a href="conditions.html" style="color:#fff">Conditions</a></div>
   </div>
   <div id="zbx">
     <button class="zb" id="zi">+</button>
@@ -515,6 +515,50 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;poin
   </div>
 </div>
 <script>
+
+// Safari (iPhone, iPad, Mac) ignore ctx.filter sur les canvas 2D : le mode nuit
+// restait aussi clair que le jour. Si le filtre ne fonctionne pas, on l'imite pour
+// brightness(...) : l'image est assombrie une fois dans un canvas à part (mis en
+// cache), puis dessinée normalement. saturate/hue-rotate sont ignorés (effet mineur).
+(function(){
+  try{
+    const t=document.createElement('canvas'); t.width=t.height=1;
+    const c=t.getContext('2d');
+    c.filter='brightness(0)'; c.fillStyle='#fff'; c.fillRect(0,0,1,1);
+    if(c.getImageData(0,0,1,1).data[0]<128) return; // filtre natif OK
+  }catch(e){ return; }
+  const P=CanvasRenderingContext2D.prototype;
+  const F=new WeakMap(), STACK=new WeakMap(), CACHE=new WeakMap();
+  const nativeDraw=P.drawImage, nativeSave=P.save, nativeRestore=P.restore;
+  Object.defineProperty(P,'filter',{configurable:true,
+    get(){ return F.get(this)||'none'; },
+    set(v){ F.set(this,String(v)); }});
+  P.save=function(){ let s=STACK.get(this); if(!s) STACK.set(this,s=[]); s.push(F.get(this)||'none'); return nativeSave.call(this); };
+  P.restore=function(){ const s=STACK.get(this); if(s&&s.length) F.set(this,s.pop()); return nativeRestore.call(this); };
+  function darkened(src,b){
+    let m=CACHE.get(src); if(!m) CACHE.set(src,m=new Map());
+    let cv=m.get(b); if(cv) return cv;
+    const w=src.naturalWidth||src.width, h=src.naturalHeight||src.height;
+    if(!w||!h) return null;
+    cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+    const g=cv.getContext('2d');
+    nativeDraw.call(g,src,0,0,w,h);
+    g.globalCompositeOperation='source-atop';
+    g.fillStyle='rgba(0,0,0,'+(1-b)+')'; g.fillRect(0,0,w,h);
+    m.set(b,cv); return cv;
+  }
+  P.drawImage=function(src,...args){
+    const f=F.get(this), mt=f&&/brightness\(([\d.]+)\)/.exec(f);
+    if(mt){
+      const b=Math.max(0,Math.min(1,parseFloat(mt[1])));
+      if(b<1 && (src instanceof HTMLImageElement || src instanceof HTMLCanvasElement)){
+        const cv=darkened(src,b);
+        if(cv) return nativeDraw.call(this,cv,...args);
+      }
+    }
+    return nativeDraw.call(this,src,...args);
+  };
+})();
 
 // Borne initiale de la route (jusqu'à fin 2027) ; prolongée automatiquement
 // par applyEventsData() pour ne jamais s'arrêter (voir plus bas).

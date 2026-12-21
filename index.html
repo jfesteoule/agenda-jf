@@ -490,7 +490,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;poin
     <div class="leg" id="legWeekend"><div class="legline"></div>Week-end</div>
     <div class="leg" id="legVac"><div class="legline" style="background:#ffd600;"></div><span id="legVacTxt">Vacances scolaires</span></div>
     <button id="legSync" class="leg" type="button" style="display:none;cursor:pointer;border:none;font-family:inherit;color:inherit;text-align:left;" title="Relancer la synchro Google Agenda"><i class="ti ti-refresh" style="font-size:12px;"></i><span id="legSyncTxt"></span></button>
-    <div id="appVersion" style="font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.6);text-align:right;padding-right:4px;">Version 2026-12-21 13:26 · <a href="confidentialite.html" style="color:#fff">Confidentialité</a> · <a href="conditions.html" style="color:#fff">Conditions</a></div>
+    <div id="appVersion" style="font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.6);text-align:right;padding-right:4px;">Version 2026-12-21 13:31 · <a href="confidentialite.html" style="color:#fff">Confidentialité</a> · <a href="conditions.html" style="color:#fff">Conditions</a></div>
   </div>
   <div id="zbx">
     <button class="zb" id="zi">+</button>
@@ -2263,6 +2263,9 @@ function signAccent(e){
 // par un filet. Le panneau grandit en hauteur selon son contenu.
 // Coupure d'un titre en lignes pour une largeur de panneau de référence :
 // indépendante de la distance, donc calculée une fois par titre et gardée.
+// Taille du texte des panneaux, en fraction de leur largeur (0.11 avant le
+// 21/12/2026 : agrandie pour la lisibilité sur téléphone).
+const SIGN_FS=0.13;
 const SIGN_LINES_CACHE=new Map();
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>SIGN_LINES_CACHE.clear());
 function signTitleLines(title, maxLines){
@@ -2271,7 +2274,7 @@ function signTitleLines(title, maxLines){
   if(lines) return lines;
   const REF_W=120;
   ctx.save();
-  ctx.font=`700 ${(REF_W*0.11).toFixed(1)}px Archivo, Arial, sans-serif`;
+  ctx.font=`700 ${(REF_W*SIGN_FS).toFixed(1)}px Archivo, Arial, sans-serif`;
   lines=[]; let line='';
   for(const wd of title.split(' ')){
     const test=line?line+' '+wd:wd;
@@ -2584,9 +2587,9 @@ function drawEventSign(it,alpha){
   // si bien que le panneau garde la même mise en page (mêmes lignes, mêmes
   // proportions) quelle que soit sa distance.
   const pad=w*0.1;
-  const fs=w*0.11;
+  const fs=w*SIGN_FS;
   const textW=w-w*0.18;
-  const titleLinesMax=3;
+  const titleLinesMax=4;
   const multi=evs.length>1;
   const hwy=signStyle==='autoroute';
   const entries=evs.map(e=>{

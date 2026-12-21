@@ -492,7 +492,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;poin
     <div class="leg" id="legWeekend"><div class="legline"></div>Week-end</div>
     <div class="leg" id="legVac"><div class="legline" style="background:#ffd600;"></div><span id="legVacTxt">Vacances scolaires</span></div>
     <button id="legSync" class="leg" type="button" style="display:none;cursor:pointer;border:none;font-family:inherit;color:inherit;text-align:left;" title="Relancer la synchro Google Agenda"><i class="ti ti-refresh" style="font-size:12px;"></i><span id="legSyncTxt"></span></button>
-    <div id="appVersion" style="font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.6);text-align:right;padding-right:4px;">Version 2026-12-17 21:56 · <a href="confidentialite.html" style="color:#fff">Confidentialité</a> · <a href="conditions.html" style="color:#fff">Conditions</a></div>
+    <div id="appVersion" style="font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.6);text-align:right;padding-right:4px;">Version 2026-12-21 09:06 · <a href="confidentialite.html" style="color:#fff">Confidentialité</a> · <a href="conditions.html" style="color:#fff">Conditions</a></div>
   </div>
   <div id="zbx">
     <button class="zb" id="zi">+</button>
@@ -4718,6 +4718,31 @@ document.getElementById('nophotobtn').addEventListener('click',()=>{
   btn.title=hidePhotos?'Réafficher les photos sur les panneaux':'Vue sans photo sur les panneaux';
 });
 document.getElementById('menu-nophoto').addEventListener('click',()=>{ menuPanel.classList.remove('open'); document.getElementById('nophotobtn').click(); });
+
+// ===== Mémorisation des choix d'affichage =====
+// Nuit, angle de vue, vue conducteur, véhicule, photos, mini calendrier et
+// vitesse sont retrouvés à la réouverture de l'appli (gardés dans le navigateur).
+const VIEW_PREFS_KEY='viewPrefs_v1';
+function saveViewPrefs(){
+  try{ localStorage.setItem(VIEW_PREFS_KEY, JSON.stringify({night, viewAngle, firstPerson, vehicle, hidePhotos, miniCalVisible, speed})); }catch(e){}
+}
+(function restoreViewPrefs(){
+  let p=null; try{ p=JSON.parse(localStorage.getItem(VIEW_PREFS_KEY)||'null'); }catch(e){}
+  if(!p) return;
+  try{
+    if(typeof p.night==='boolean' && p.night!==night) document.getElementById('nightbtn').click();
+    if([0,30,45].includes(p.viewAngle) && p.viewAngle){ setViewAngle(p.viewAngle); tilt=p.viewAngle/45; }
+    if(typeof p.firstPerson==='boolean' && p.firstPerson!==firstPerson) document.getElementById('fpvbtn').click();
+    if(['car','scooter','hiker','bike'].includes(p.vehicle) && p.vehicle!==vehicle) setVehicle(p.vehicle);
+    if(typeof p.hidePhotos==='boolean' && p.hidePhotos!==hidePhotos) document.getElementById('nophotobtn').click();
+    if(typeof p.miniCalVisible==='boolean' && p.miniCalVisible!==miniCalVisible){ miniCalVisible=p.miniCalVisible; updateMiniCalUI(); }
+    if(typeof p.speed==='number'){ const b=document.querySelector('.sp[data-s="'+p.speed+'"]'); if(b) b.click(); }
+  }catch(e){}
+})();
+// Enregistre après chaque toucher (une fois l'action appliquée) et à la fermeture.
+document.addEventListener('click',()=>setTimeout(saveViewPrefs,0),true);
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) saveViewPrefs(); });
+window.addEventListener('pagehide',saveViewPrefs);
 
 // ===== Envoi d'une photo dans Google Drive (dossier « Route du temps ») =====
 const DRIVE_FOLDER_NAME = 'Route du temps';

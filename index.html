@@ -21,7 +21,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.48.0/dist/tabler-icons.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Archivo:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Archivo:wght@400;500;600;700&display=swap">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:'Archivo',Arial,sans-serif;}
@@ -490,7 +490,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;poin
     <div class="leg" id="legWeekend"><div class="legline"></div>Week-end</div>
     <div class="leg" id="legVac"><div class="legline" style="background:#ffd600;"></div><span id="legVacTxt">Vacances scolaires</span></div>
     <button id="legSync" class="leg" type="button" style="display:none;cursor:pointer;border:none;font-family:inherit;color:inherit;text-align:left;" title="Relancer la synchro Google Agenda"><i class="ti ti-refresh" style="font-size:12px;"></i><span id="legSyncTxt"></span></button>
-    <div id="appVersion" style="font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.6);text-align:right;padding-right:4px;">Version 2026-12-21 09:09 · <a href="confidentialite.html" style="color:#fff">Confidentialité</a> · <a href="conditions.html" style="color:#fff">Conditions</a></div>
+    <div id="appVersion" style="font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.6);text-align:right;padding-right:4px;">Version 2026-12-21 13:26 · <a href="confidentialite.html" style="color:#fff">Confidentialité</a> · <a href="conditions.html" style="color:#fff">Conditions</a></div>
   </div>
   <div id="zbx">
     <button class="zb" id="zi">+</button>
@@ -2271,7 +2271,7 @@ function signTitleLines(title, maxLines){
   if(lines) return lines;
   const REF_W=120;
   ctx.save();
-  ctx.font=`500 ${(REF_W*0.11).toFixed(1)}px Archivo, Arial, sans-serif`;
+  ctx.font=`700 ${(REF_W*0.11).toFixed(1)}px Archivo, Arial, sans-serif`;
   lines=[]; let line='';
   for(const wd of title.split(' ')){
     const test=line?line+' '+wd:wd;
@@ -2346,7 +2346,7 @@ function drawHikeSign(it,alpha){
   ctx.save();
   ctx.beginPath(); ctx.rect(0,signClipTop(),W,H-12-signClipTop()); ctx.clip();
   ctx.globalAlpha=alpha;
-  const yellow=night?'#b8932a':'#f2c230', ink=night?'#1f1a12':'#2b241c';
+  const yellow=night?'#b8932a':'#f2c230', ink=night?'#120e09':'#120e09';
   // Ombre au sol et poteau en bois
   ctx.fillStyle='rgba(0,0,0,0.22)';
   ctx.beginPath(); ctx.ellipse(pG.x,pG.y,Math.max(2,0.5*k),Math.max(1,0.12*k),0,0,Math.PI*2); ctx.fill();
@@ -2405,7 +2405,7 @@ function drawHikeSign(it,alpha){
       let icon=null, im=null;
       for(const ic of INLINE_ICONS){ const rr=ic.re.exec(e.title||''); if(rr && ic.ready()){ icon=ic; im=rr; break; } }
       const iconW=icon ? fs*1.5 : 0;
-      ctx.font=`600 ${fs.toFixed(1)}px Archivo, Arial, sans-serif`; ctx.textAlign='left';
+      ctx.font=`700 ${fs.toFixed(1)}px Archivo, Arial, sans-serif`; ctx.textAlign='left';
       const tx=gx+gw+bw*0.03, maxW=colX-bw*0.03-tx;
       const lw=t=>ctx.measureText(t).width+(icon && icon.re.test(t) ? iconW : 0);
       const words=(e.title||'').split(' '); const lines=[]; let cur='';
@@ -2426,7 +2426,7 @@ function drawHikeSign(it,alpha){
           const ix=sx+ctx.measureText(head).width+fs*0.2;
           const iw=icon.draw(ix, ty-fs*0.55, fs);
           ctx.fillStyle=ink; ctx.textBaseline='middle';
-          ctx.font=`600 ${fs.toFixed(1)}px Archivo, Arial, sans-serif`;
+          ctx.font=`700 ${fs.toFixed(1)}px Archivo, Arial, sans-serif`;
           if(tail) ctx.fillText(tail, ix+iw+fs*0.15, ty);
         }else ctx.fillText(t, sx, ty);
       });
@@ -2706,8 +2706,9 @@ function drawEventSign(it,alpha){
     }
     const efs=fs*Math.max(0.75,scaleY);
     if(efs>=3 && en.lines.length && textW>6){
-      ctx.fillStyle=hwy ? '#fff' : '#2b241c';
-      ctx.font=hwy ? `700 ${(efs*0.92).toFixed(1)}px "Arial Narrow", Archivo, Arial, sans-serif` : `500 ${efs.toFixed(1)}px Archivo, Arial, sans-serif`;
+      // Texte en gras presque noir : nettement plus lisible sur le fond crème.
+      ctx.fillStyle=hwy ? '#fff' : '#120e09';
+      ctx.font=hwy ? `700 ${(efs*0.92).toFixed(1)}px "Arial Narrow", Archivo, Arial, sans-serif` : `700 ${efs.toFixed(1)}px Archivo, Arial, sans-serif`;
       ctx.textAlign='left'; ctx.textBaseline='top';
       const lh=fs*1.2*scaleY;
       const blockH=en.lines.length*lh;

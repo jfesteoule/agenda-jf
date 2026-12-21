@@ -77,19 +77,19 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;poin
 #welcomeCard #welcomeDemo{margin:0;padding:11px 22px;border-radius:24px;background:#c1502f;color:#fff;text-decoration:none;font-size:14px;box-shadow:0 2px 6px rgba(193,80,47,0.35);}
 #welcomeCard .wc-note{font-size:11.5px !important;color:#6b6157 !important;margin:14px 0 0 !important;}
 @media (max-width:480px){ #welcomeCard{padding:18px 16px;} #welcomeCard ul.wc-feat{grid-template-columns:1fr;} #welcomeCard .wc-shots figure{flex-basis:78%;} }
-/* Téléphone en paysage (écran peu haut) : carte compacte posée en bas, au-dessus
-   du mini calendrier et des boutons, avec les deux choix côte à côte, pour
-   laisser voir la route au lieu de couvrir tout le milieu de l'écran. */
-@media (max-height:500px) and (orientation:landscape){
-  #welcomeCard{top:auto;bottom:10px;transform:translateX(-50%);z-index:1100;padding:10px 16px 12px;width:min(620px,calc(100vw - 24px));max-height:calc(100% - 20px);}
-  #welcomeCard .wc-head{margin-bottom:2px;}
-  #welcomeCard .wc-head img{width:30px;height:30px;border-radius:7px;}
-  #welcomeCard h2{font-size:19px !important;}
-  #welcomeCard .wc-tag{font-size:12.5px;line-height:1.35;margin:2px 0 8px;}
-  #welcomeCard .wc-shots, #welcomeCard ul.wc-feat{display:none;}
-  #welcomeCard .wc-cta{flex-direction:row;justify-content:center;flex-wrap:wrap;gap:10px;}
-  #welcomeCard #welcomeDemo{padding:9px 18px;font-size:13px;}
-  #welcomeCard .wc-note{font-size:10.5px !important;margin:8px 0 0 !important;}
+/* En paysage (téléphone ou tablette) : la carte d'accueil se range sur le
+   côté droit (le mini calendrier occupe la gauche) pour laisser voir la route
+   au milieu ; les deux boutons de choix remontent juste sous le titre. */
+@media (orientation:landscape) and (min-width:640px){
+  #welcomeCard{left:auto;right:12px;top:64px;bottom:12px;transform:none;z-index:1100;width:min(360px,calc(50vw - 24px));max-height:none;padding:14px 16px;display:flex;flex-direction:column;}
+  #welcomeCard .wc-head img{width:34px;height:34px;border-radius:8px;}
+  #welcomeCard h2{font-size:20px !important;}
+  #welcomeCard .wc-tag{font-size:12.5px;line-height:1.4;margin:4px 0 10px;}
+  #welcomeCard .wc-cta{order:1;margin-bottom:12px;}
+  #welcomeCard .wc-shots{order:2;flex:none;}
+  #welcomeCard .wc-shots figure{flex-basis:80%;}
+  #welcomeCard ul.wc-feat{order:3;grid-template-columns:1fr;}
+  #welcomeCard .wc-note{order:4;margin:0 !important;}
 }
 #welcomeCard[hidden]{display:none;}
 #welcomeCard h2{margin:0 0 8px;font-family:'Oswald',Arial,sans-serif;font-size:20px;font-weight:600;}
@@ -504,7 +504,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;poin
     <div class="leg" id="legWeekend"><div class="legline"></div>Week-end</div>
     <div class="leg" id="legVac"><div class="legline" style="background:#ffd600;"></div><span id="legVacTxt">Vacances scolaires</span></div>
     <button id="legSync" class="leg" type="button" style="display:none;cursor:pointer;border:none;font-family:inherit;color:inherit;text-align:left;" title="Relancer la synchro Google Agenda"><i class="ti ti-refresh" style="font-size:12px;"></i><span id="legSyncTxt"></span></button>
-    <div id="appVersion" style="font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.6);text-align:right;padding-right:4px;">Version 2026-12-21 14:55 · <a href="confidentialite.html" style="color:#fff">Confidentialité</a> · <a href="conditions.html" style="color:#fff">Conditions</a></div>
+    <div id="appVersion" style="font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.6);text-align:right;padding-right:4px;">Version 2026-12-21 14:59 · <a href="confidentialite.html" style="color:#fff">Confidentialité</a> · <a href="conditions.html" style="color:#fff">Conditions</a></div>
   </div>
   <div id="zbx">
     <button class="zb" id="zi">+</button>

@@ -117,9 +117,6 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;poin
   #menu-add,#menu-minical,#menu-datejump,#menu-month,#menu-nophoto,#menu-aerial,#menu-fpv,
   #menu-walk,#menu-week,#menu-night,#menu-music,#menu-right{display:none !important;}
 }
-#speeds{position:absolute;top:62px;left:12px;z-index:20;display:flex;gap:6px;}
-.sp{background:#fff;border:none;border-radius:20px;padding:5px 11px;font-family:'Archivo',Arial,sans-serif;font-size:12px;font-weight:500;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,0.18);color:#444;}
-.sp.on{background:#c1502f;color:#fff;}
 #zbx{position:absolute;right:12px;bottom:66px;z-index:20;display:flex;flex-direction:column;gap:1px;}
 .zb{width:36px;height:36px;background:#fff;border:none;cursor:pointer;font-size:18px;color:#444;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,0.2);}
 .zb:first-child{border-radius:4px 4px 0 0;}.zb:last-child{border-radius:0 0 4px 4px;}
@@ -183,7 +180,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;poin
 .jchip{border:1px solid #e7e0d3;background:#fff;border-radius:16px;padding:6px 11px;font-family:'Archivo',Arial,sans-serif;font-size:12px;font-weight:500;color:#2b241c;cursor:pointer;}
 .jchip:hover{background:#f8f6f2;border-color:#c1502f;}
 .jchip.jchip-on{background:#c1502f;border-color:#c1502f;color:#fff;}
-#viewAnglePanel{display:none;position:absolute;top:56px;right:12px;z-index:1001;background:#fff;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,0.22);padding:14px;width:200px;flex-direction:column;gap:10px;}
+#viewAnglePanel{display:none;position:absolute;top:56px;right:12px;z-index:1001;background:#fff;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,0.22);padding:14px;width:200px;flex-direction:column;gap:10px;max-height:calc(100% - 68px);overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;}
 #viewAnglePanel.open{display:flex;}
 #djdate{width:100%;height:36px;border:1px solid #e7e0d3;border-radius:8px;padding:0 10px;font-family:'Archivo',Arial,sans-serif;font-size:13px;color:#2b241c;}
 
@@ -302,7 +299,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;poin
     <button id="datejumpbtn" class="hudbtn-top" style="position:relative;z-index:1000;pointer-events:auto;width:40px;height:40px;min-width:40px;background:#fff;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.2);color:#c1502f;font-size:18px;margin-left:6px;" title="Aller à une date"><i class="ti ti-calendar-event"></i></button>
     <button id="monthbtn" class="hudbtn-top" style="position:relative;z-index:1000;pointer-events:auto;width:40px;height:40px;min-width:40px;background:#fff;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.2);color:#c1502f;font-size:18px;margin-left:6px;" title="Vue mensuelle"><i class="ti ti-calendar-month"></i></button>
     <button id="nophotobtn" class="hudbtn-top" style="position:relative;z-index:1000;pointer-events:auto;width:40px;height:40px;min-width:40px;background:#fff;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.2);color:#c1502f;font-size:18px;margin-left:6px;" title="Vue sans photo sur les panneaux"><i class="ti ti-photo-off"></i></button>
-    <button id="aerialbtn" class="hudbtn-top" style="position:relative;z-index:1000;pointer-events:auto;width:40px;height:40px;min-width:40px;background:#fff;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.2);color:#c1502f;font-size:18px;margin-left:6px;" title="Vue : angle, vue conducteur, trottinette"><i class="ti ti-drone"></i></button>
+    <button id="aerialbtn" class="hudbtn-top" style="position:relative;z-index:1000;pointer-events:auto;width:40px;height:40px;min-width:40px;background:#fff;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.2);color:#c1502f;font-size:18px;margin-left:6px;" title="Vue : angle, véhicule, vitesse"><i class="ti ti-drone"></i></button>
     <button id="fpvbtn" class="hudbtn-top hudhide" style="position:relative;z-index:1000;pointer-events:auto;width:40px;height:40px;min-width:40px;background:#fff;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.2);color:#c1502f;font-size:18px;margin-left:6px;" title="Vue conducteur (ce que voit le conducteur ou le marcheur)"><i class="ti ti-eye"></i></button>
     <button id="walkbtn" class="hudbtn-top hudhide" style="position:relative;z-index:1000;pointer-events:auto;width:40px;height:40px;min-width:40px;background:#fff;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.2);color:#c1502f;font-size:18px;margin-left:6px;" title="Rouler en trottinette électrique au lieu de conduire"><i class="ti ti-scooter-electric"></i></button>
     <button id="weekbtn" class="hudbtn-top" style="position:relative;z-index:1000;pointer-events:auto;width:40px;height:40px;min-width:40px;background:#fff;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.2);color:#c1502f;font-size:18px;margin-left:6px;" title="Volet hebdomadaire"><i class="ti ti-calendar-week"></i></button>
@@ -316,7 +313,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;poin
     <button id="menu-datejump" class="menuitem"><i class="ti ti-calendar-event"></i>Aller à une date</button>
     <button id="menu-month" class="menuitem"><i class="ti ti-calendar-month"></i>Vue mensuelle</button>
     <button id="menu-nophoto" class="menuitem"><i class="ti ti-photo-off"></i>Vue sans photo</button>
-    <button id="menu-aerial" class="menuitem"><i class="ti ti-drone"></i>Vue (angle, conducteur, trottinette)</button>
+    <button id="menu-aerial" class="menuitem"><i class="ti ti-drone"></i>Vue (angle, véhicule, vitesse)</button>
     <button id="menu-fpv" class="menuitem"><i class="ti ti-eye"></i>Vue conducteur</button>
     <button id="menu-walk" class="menuitem"><i class="ti ti-scooter-electric"></i>Trottinette électrique</button>
     <button id="menu-week" class="menuitem"><i class="ti ti-calendar-week"></i>Volet hebdomadaire</button>
@@ -469,6 +466,14 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;poin
       <button class="jchip" id="vp-sign-hwy" type="button">Autoroute</button>
       <button class="jchip" id="vp-sign-rando" type="button">Randonnée</button>
     </div>
+    <div style="font-family:'Oswald',Arial,sans-serif;font-size:12px;font-weight:600;color:#2b241c;margin-top:4px;">Vitesse</div>
+    <div class="jchips">
+      <button class="jchip vsp" data-s="0.05" type="button">×1/20</button>
+      <button class="jchip vsp" data-s="0.1" type="button">×⅒</button>
+      <button class="jchip vsp" data-s="0.2" type="button">×⅕</button>
+      <button class="jchip vsp" data-s="0.5" type="button">×½</button>
+      <button class="jchip vsp jchip-on" data-s="1" type="button">×1</button>
+    </div>
     <div style="font-family:'Oswald',Arial,sans-serif;font-size:12px;font-weight:600;color:#2b241c;margin-top:4px;">Options</div>
     <div class="jchips">
       <button class="jchip" id="vp-fpv" type="button">Vue conducteur</button>
@@ -478,13 +483,6 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;poin
   </div>
   <button id="monthPrevBtn" class="monthnavbtn" title="Mois précédent"><i class="ti ti-chevron-left"></i></button>
   <button id="monthNextBtn" class="monthnavbtn" title="Mois suivant"><i class="ti ti-chevron-right"></i></button>
-  <div id="speeds">
-    <button class="sp" data-s="0.05">×1/20</button>
-    <button class="sp" data-s="0.1">×⅒</button>
-    <button class="sp" data-s="0.2">×⅕</button>
-    <button class="sp" data-s="0.5">×½</button>
-    <button class="sp on" data-s="1">×1</button>
-  </div>
   <div id="legend">
     <button id="legToggle" type="button" title="Masquer la légende"><i class="ti ti-chevron-up"></i></button>
     <button id="legright" class="leg" style="cursor:pointer;user-select:none;border:none;font-family:inherit;color:inherit;text-align:left;" title="Masquer mon agenda"><div class="legdot" style="background:#1a73e8"></div><span id="legrightName">Moi</span></button>
@@ -492,7 +490,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;poin
     <div class="leg" id="legWeekend"><div class="legline"></div>Week-end</div>
     <div class="leg" id="legVac"><div class="legline" style="background:#ffd600;"></div><span id="legVacTxt">Vacances scolaires</span></div>
     <button id="legSync" class="leg" type="button" style="display:none;cursor:pointer;border:none;font-family:inherit;color:inherit;text-align:left;" title="Relancer la synchro Google Agenda"><i class="ti ti-refresh" style="font-size:12px;"></i><span id="legSyncTxt"></span></button>
-    <div id="appVersion" style="font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.6);text-align:right;padding-right:4px;">Version 2026-12-21 09:06 · <a href="confidentialite.html" style="color:#fff">Confidentialité</a> · <a href="conditions.html" style="color:#fff">Conditions</a></div>
+    <div id="appVersion" style="font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.6);text-align:right;padding-right:4px;">Version 2026-12-21 09:09 · <a href="confidentialite.html" style="color:#fff">Confidentialité</a> · <a href="conditions.html" style="color:#fff">Conditions</a></div>
   </div>
   <div id="zbx">
     <button class="zb" id="zi">+</button>
@@ -3359,7 +3357,7 @@ function setViewAngle(deg){
   CAMH=Math.min(CAMH,camHMax());
   aerialbtn.style.background=deg?'#c1502f':'#fff';
   aerialbtn.style.color=deg?'#fff':'#c1502f';
-  aerialbtn.title='Vue : angle, vue conducteur, trottinette';
+  aerialbtn.title='Vue : angle, véhicule, vitesse';
   document.querySelectorAll('#viewAnglePanel .jchip[data-angle]').forEach(c=>{
     c.classList.toggle('jchip-on', +c.dataset.angle===deg);
   });
@@ -4152,8 +4150,8 @@ document.getElementById('zi').addEventListener('click',()=>{
 document.getElementById('zo').addEventListener('click',()=>{
   CAMH=Math.min(camHMax(),CAMH*1.25);
 });
-document.querySelectorAll('.sp').forEach(b=>{
-  b.addEventListener('click',()=>{speed=+b.dataset.s;document.querySelectorAll('.sp').forEach(x=>x.classList.remove('on'));b.classList.add('on');});
+document.querySelectorAll('.vsp').forEach(b=>{
+  b.addEventListener('click',()=>{speed=+b.dataset.s;document.querySelectorAll('.vsp').forEach(x=>x.classList.toggle('jchip-on',x===b));});
 });
 
 // Drag: vertical = scroll weeks (road moves down = go forward in time = person goes up)
@@ -4736,7 +4734,7 @@ function saveViewPrefs(){
     if(['car','scooter','hiker','bike'].includes(p.vehicle) && p.vehicle!==vehicle) setVehicle(p.vehicle);
     if(typeof p.hidePhotos==='boolean' && p.hidePhotos!==hidePhotos) document.getElementById('nophotobtn').click();
     if(typeof p.miniCalVisible==='boolean' && p.miniCalVisible!==miniCalVisible){ miniCalVisible=p.miniCalVisible; updateMiniCalUI(); }
-    if(typeof p.speed==='number'){ const b=document.querySelector('.sp[data-s="'+p.speed+'"]'); if(b) b.click(); }
+    if(typeof p.speed==='number'){ const b=document.querySelector('.vsp[data-s="'+p.speed+'"]'); if(b) b.click(); }
   }catch(e){}
 })();
 // Enregistre après chaque toucher (une fois l'action appliquée) et à la fermeture.
@@ -5674,7 +5672,7 @@ function startDemo(){
   document.getElementById('demoBadge').classList.add('show');
   camDay=camDayForCarAt(TODAY_DAY-1); lastTs=null;
   // Défilement tranquille (×⅕) pour avoir le temps de lire les panneaux.
-  const slow=document.querySelector('.sp[data-s="0.2"]'); if(slow) slow.click();
+  const slow=document.querySelector('.vsp[data-s="0.2"]'); if(slow) slow.click();
   playing=true; updatePlay();
   showToast('Démo : un agenda imaginaire défile. Touchez un panneau pour voir le détail.');
 }

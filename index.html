@@ -490,7 +490,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;poin
     <div class="leg" id="legWeekend"><div class="legline"></div>Week-end</div>
     <div class="leg" id="legVac"><div class="legline" style="background:#ffd600;"></div><span id="legVacTxt">Vacances scolaires</span></div>
     <button id="legSync" class="leg" type="button" style="display:none;cursor:pointer;border:none;font-family:inherit;color:inherit;text-align:left;" title="Relancer la synchro Google Agenda"><i class="ti ti-refresh" style="font-size:12px;"></i><span id="legSyncTxt"></span></button>
-    <div id="appVersion" style="font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.6);text-align:right;padding-right:4px;">Version 2026-12-21 13:31 · <a href="confidentialite.html" style="color:#fff">Confidentialité</a> · <a href="conditions.html" style="color:#fff">Conditions</a></div>
+    <div id="appVersion" style="font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.6);text-align:right;padding-right:4px;">Version 2026-12-21 14:35 · <a href="confidentialite.html" style="color:#fff">Confidentialité</a> · <a href="conditions.html" style="color:#fff">Conditions</a></div>
   </div>
   <div id="zbx">
     <button class="zb" id="zi">+</button>
@@ -4211,7 +4211,15 @@ wrap.addEventListener('pointermove',e=>{
     return;
   }
   if(pStartY===null) return;
-  if(Math.abs(e.clientX-pStartX)>10||Math.abs(e.clientY-pStartY)>10) pMoved=true;
+  // Zone morte : un toucher un peu appuyé (doigt qui roule de quelques
+  // pixels sur un panneau) ne doit pas faire bouger la route. Au-delà du
+  // seuil, le glissé repart de la position actuelle, sans à-coup.
+  if(!pMoved){
+    const tol=pIsTouch?14:8;
+    if(Math.abs(e.clientX-pStartX)<=tol && Math.abs(e.clientY-pStartY)<=tol) return;
+    pMoved=true;
+    pStartY=e.clientY; pCamStart=camDay; pLastY=e.clientY; pLastT=Date.now(); pVY=0;
+  }
   if(zoomedPhoto) return; // pas de scroll pendant le zoom photo
   const now=Date.now(), dt=Math.max(1,now-pLastT);
   pVY=(e.clientY-pLastY)/dt*16;
@@ -4244,7 +4252,9 @@ wrap.addEventListener('pointerup',e=>{
     zoomedPhoto=null;
     return;
   }
-  // Momentum
+  // Élan : seulement après un vrai glissé, et si le doigt bougeait encore
+  // au moment de le lever (sinon un simple toucher relançait la voiture).
+  if(!wasMoved || Date.now()-pLastT>90) return;
   const perPxDay=(45/H)*(14/SP);
   let vy=(pIsTouch ? pVY : -pVY)*perPxDay;
   function momentum(){

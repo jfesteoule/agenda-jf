@@ -496,7 +496,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;poin
     <div class="leg" id="legWeekend"><div class="legline"></div>Week-end</div>
     <div class="leg" id="legVac"><div class="legline" style="background:#ffd600;"></div><span id="legVacTxt">Vacances scolaires</span></div>
     <button id="legSync" class="leg" type="button" style="display:none;cursor:pointer;border:none;font-family:inherit;color:inherit;text-align:left;" title="Relancer la synchro Google Agenda"><i class="ti ti-refresh" style="font-size:12px;"></i><span id="legSyncTxt"></span></button>
-    <div id="appVersion" style="font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.6);text-align:right;padding-right:4px;">Version 2026-12-21 15:04 · <a href="confidentialite.html" style="color:#fff">Confidentialité</a> · <a href="conditions.html" style="color:#fff">Conditions</a></div>
+    <div id="appVersion" style="font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.6);text-align:right;padding-right:4px;">Version 2026-12-21 15:07 · <a href="confidentialite.html" style="color:#fff">Confidentialité</a> · <a href="conditions.html" style="color:#fff">Conditions</a></div>
   </div>
   <div id="zbx">
     <button class="zb" id="zi">+</button>
@@ -3510,7 +3510,28 @@ function toggleFullscreen(){
     (el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el, {navigationUI:'hide'});
   }else (d.exitFullscreen||d.webkitExitFullscreen||function(){}).call(d);
 }
-document.getElementById('menu-fullscreen').addEventListener('click',()=>{ menuPanel.classList.remove('open'); toggleFullscreen(); });
+// Plein écran par défaut : le navigateur n'autorise le plein écran qu'après un
+// geste de l'utilisateur, donc on l'active au premier toucher (et à nouveau au
+// premier toucher après un retour dans l'appli). « Quitter le plein écran »
+// dans le menu désactive ce comportement (mémorisé), « Plein écran » le réactive.
+const FULLSCREEN_AUTO_KEY='fullscreenAuto_v1';
+const fsSupported=!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
+const isFullscreen=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+function fsAuto(){ try{ return localStorage.getItem(FULLSCREEN_AUTO_KEY)!=='0'; }catch(e){ return true; } }
+let fsArmed=true;
+function fsAutoEnter(){
+  if(!fsArmed) return; fsArmed=false;
+  if(!fsSupported || !fsAuto() || isFullscreen()) return;
+  try{ const el=document.documentElement; const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el,{navigationUI:'hide'}); if(r&&r.catch) r.catch(()=>{}); }catch(e){}
+}
+document.addEventListener('pointerup',fsAutoEnter,true);
+document.addEventListener('click',fsAutoEnter,true);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) fsArmed=true; });
+document.getElementById('menu-fullscreen').addEventListener('click',()=>{
+  menuPanel.classList.remove('open');
+  try{ localStorage.setItem(FULLSCREEN_AUTO_KEY, isFullscreen()?'0':'1'); }catch(e){}
+  toggleFullscreen();
+});
 document.addEventListener('fullscreenchange',()=>{
   document.getElementById('menu-fullscreen').lastChild.textContent=document.fullscreenElement?'Quitter le plein écran':'Plein écran';
   setTimeout(resize,150);

@@ -496,7 +496,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;poin
     <div class="leg" id="legWeekend"><div class="legline"></div>Week-end</div>
     <div class="leg" id="legVac"><div class="legline" style="background:#ffd600;"></div><span id="legVacTxt">Vacances scolaires</span></div>
     <button id="legSync" class="leg" type="button" style="display:none;cursor:pointer;border:none;font-family:inherit;color:inherit;text-align:left;" title="Relancer la synchro Google Agenda"><i class="ti ti-refresh" style="font-size:12px;"></i><span id="legSyncTxt"></span></button>
-    <div id="appVersion" style="font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.6);text-align:right;padding-right:4px;">Version 2026-12-21 15:07 · <a href="confidentialite.html" style="color:#fff">Confidentialité</a> · <a href="conditions.html" style="color:#fff">Conditions</a></div>
+    <div id="appVersion" style="font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.6);text-align:right;padding-right:4px;">Version 2026-12-24 09:24 · <a href="confidentialite.html" style="color:#fff">Confidentialité</a> · <a href="conditions.html" style="color:#fff">Conditions</a></div>
   </div>
   <div id="zbx">
     <button class="zb" id="zi">+</button>
@@ -5739,6 +5739,37 @@ document.getElementById('menu-feedback').addEventListener('click', e=>{
   location.href='mailto:'+FEEDBACK_EMAIL+'?subject='+encodeURIComponent('Route du temps — mon avis')+'&body='+encodeURIComponent(body);
 });
 document.getElementById('menu-demo').addEventListener('click', e=>{ e.stopPropagation(); menuPanel.classList.remove('open'); startDemo(); });
+
+// Synchro automatique : à l'ouverture, l'appli réaffiche ce qu'elle avait en
+// mémoire ; si cette copie date de plus de 5 minutes, on va chercher les
+// nouveautés (événements et tâches créés ailleurs). Google n'accorde un nouveau
+// jeton qu'après un geste de l'utilisateur : on synchronise donc au premier
+// toucher (à l'ouverture et au retour dans l'appli), ou tout de suite si le
+// jeton de la session est encore valide.
+const AUTO_SYNC_AGE = 5*60*1000;
+let autoSyncArmed = true, autoSyncBusy = false;
+function autoSyncNeeded(){
+  if(demoMode || autoSyncBusy) return false;
+  const c = readLiveSyncCache();
+  return !!(c && c.profile && Date.now() - (c.ts||0) > AUTO_SYNC_AGE);
+}
+function autoSync(){
+  if(!autoSyncNeeded()) return;
+  autoSyncBusy = true;
+  Promise.resolve(liveSyncFromGoogleCalendar(true)).finally(()=>{ autoSyncBusy = false; });
+}
+function autoSyncOnResume(){
+  if(googleAccessToken && Date.now() < googleTokenExpiry) autoSync();
+  else autoSyncArmed = true;
+}
+document.addEventListener('pointerup', e=>{
+  if(!autoSyncArmed) return;
+  // Boutons qui lancent eux-mêmes une synchro ou la démo : on les laisse faire.
+  if(e.target.closest && e.target.closest('#syncbtn,#legSync,#googleAuthBtn,#welcomeSignIn,#menu-demo,#demoConnect,#menu-signout')){ autoSyncArmed = false; return; }
+  autoSyncArmed = false;
+  autoSync();
+}, true);
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) autoSyncOnResume(); });
 
 (function initGoogleSession(){
   const cached = readLiveSyncCache();

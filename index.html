@@ -496,7 +496,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;poin
     <div class="leg" id="legWeekend"><div class="legline"></div>Week-end</div>
     <div class="leg" id="legVac"><div class="legline" style="background:#ffd600;"></div><span id="legVacTxt">Vacances scolaires</span></div>
     <button id="legSync" class="leg" type="button" style="display:none;cursor:pointer;border:none;font-family:inherit;color:inherit;text-align:left;" title="Relancer la synchro Google Agenda"><i class="ti ti-refresh" style="font-size:12px;"></i><span id="legSyncTxt"></span></button>
-    <div id="appVersion" style="font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.6);text-align:right;padding-right:4px;">Version 2026-12-24 09:24 · <a href="confidentialite.html" style="color:#fff">Confidentialité</a> · <a href="conditions.html" style="color:#fff">Conditions</a></div>
+    <div id="appVersion" style="font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.6);text-align:right;padding-right:4px;">Version 2026-12-24 09:33 · <a href="confidentialite.html" style="color:#fff">Confidentialité</a> · <a href="conditions.html" style="color:#fff">Conditions</a></div>
   </div>
   <div id="zbx">
     <button class="zb" id="zi">+</button>
@@ -5270,7 +5270,7 @@ async function liveSyncFromGoogleCalendar(force){
   }
 }
 
-// Tâches Google ayant une échéance, toutes listes confondues (faites comprises,
+// Tâches Google ayant une date ou une échéance, toutes listes confondues (faites comprises,
 // sur les 400 derniers jours et à venir). L'API ne donne que la date, pas l'heure.
 async function fetchGoogleTasks(){
   const token = await getGoogleAccessToken();
@@ -5291,7 +5291,15 @@ async function fetchGoogleTasks(){
   }
   // Sous-tâches (items à cocher d'une tâche) : rattachées à leur tâche, même
   // sans date ; une sous-tâche datée dont la tâche n'est pas affichée reste seule.
-  const mk = ({t, list}) => ({ id: t.id, day: t.due ? dayIndexFromDateStr(t.due.slice(0,10)) : null, title: String(t.title).slice(0,60), done: t.status === 'completed', notes: t.notes ? String(t.notes).slice(0,300) : '', list, pos: t.position || '', subs: [] });
+  // Jour de la tâche : sa date (« due ») ou, à défaut, son échéance (« Arrive à
+  // échéance le… », champ « deadline » de Google Tasks, sans date prévue).
+  const taskDay = t => {
+    if(t.due) return dayIndexFromDateStr(t.due.slice(0,10));
+    const d = t.deadline && t.deadline.date;
+    if(d && d.year && d.month && d.day) return dayIndexFromDateStr(d.year + '-' + String(d.month).padStart(2,'0') + '-' + String(d.day).padStart(2,'0'));
+    return null;
+  };
+  const mk = ({t, list}) => ({ id: t.id, day: taskDay(t), title: String(t.title).slice(0,60), done: t.status === 'completed', notes: t.notes ? String(t.notes).slice(0,300) : '', list, pos: t.position || '', subs: [] });
   const byId = new Map();
   all.forEach(x => byId.set(x.t.id, mk(x)));
   all.forEach(({t}) => {
